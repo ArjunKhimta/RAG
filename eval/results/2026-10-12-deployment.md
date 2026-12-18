@@ -1,7 +1,7 @@
 # Deployment measurements: the live site (Phase 7, step 7g)
 
 - Measured 2026-10-12 on the live deployment: the site on Vercel (`repositorycite.vercel.app`), the Node API and the Python service on Render's free plan in Singapore (`repositorycite-api.onrender.com`, `repositorycite-retrieval.onrender.com`), MongoDB Atlas in AWS `ap-south-1` (Mumbai), Gemini
-- Deployed code: commit `b85c32c` (the starting-up message and its direct wake-up call); `e39431d` changed only `CLAUDE.md`
+- Deployed code: commit `b85c32c` (the starting-up message and its direct wake-up call); `e39431d` changed only the development notes
 - Client: Arjun's M2 MacBook Air (8 GB) in India, Safari for the browser rows and a Python script (httpx) for the rest; Vercel served from its Mumbai edge (`bom1`)
 - Browser numbers come from Safari's own timing records (Navigation, Paint, Resource, and User Timing, the marks added in 5g), read by a console snippet after each step; the service's stage times come from each saved reply's `timings_ms`
 - Compared with `2026-10-11-web-measurements.md` (5g: everything on the laptop, so near-zero network delay) and 4g's Node timings (laptop to Atlas)

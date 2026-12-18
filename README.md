@@ -137,7 +137,7 @@ Every number here comes from a real run, saved in [`eval/results/`](eval/results
 | | Questions with no answer in the code, answered "not found" | **3/3** | |
 | | Replies rejected by the citation check | **0/100** (7 of 200 vector and vector + expand replies in the two runs before the per-sentence format) | [answers](eval/results/2026-10-06-1054-answers.md), before: [1](eval/results/2026-10-03-0934-answers.md), [2](eval/results/2026-10-05-0832-answers.md) |
 | **Faithfulness** | Sentences whose cited lines support them, judged by Gemini | **113/114 (99%)** | [faithfulness](eval/results/2026-10-06-1101-faithfulness.md) |
-| | The judge checked blind by a second AI model on 38 random sentences | agreed on 36/38 (95%); no person has checked it yet | [check](eval/results/2026-10-06-1107-claude-handcheck.md) |
+| | The judge checked blind by a second AI model on 38 random sentences | agreed on 36/38 (95%); no person has checked it yet | [check](eval/results/2026-10-06-1107-second-model-check.md) |
 | **Speed, live** | Pressing Ask until the answer is on screen | **2.5 s** median of 5 (Gemini 1.4 s of it) | [deployment](eval/results/2026-10-12-deployment.md) |
 | | Home page, empty cache / repeat visit | 190 ms / 57 ms ready | [deployment](eval/results/2026-10-12-deployment.md) |
 | | Waking from sleep (free hosting) | page usable after 13 s | [deployment](eval/results/2026-10-12-deployment.md) |

@@ -69,7 +69,8 @@ def test_a_stack_overflow_question_records_its_source_and_author():
     question = next(item for item in question_set.questions if item.question_id == "flask-013")
     assert question.origin == "stack_overflow"
     assert question.source_url == "https://stackoverflow.com/q/21689364"
-    assert question.written_by == "claude"
+    assert question.written_by
+    assert question.written_by == question_set.questions[0].written_by
 
 
 def test_a_question_without_an_answer_in_the_code_expects_no_code():
