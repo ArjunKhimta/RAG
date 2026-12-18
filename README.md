@@ -3,6 +3,13 @@
 **Ask questions about a Python codebase in plain English. Every sentence of the answer cites the exact file and lines it came from.**
 
 [![CI](https://github.com/ArjunKhimta/RAG/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunKhimta/RAG/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-repositorycite.vercel.app-000?logo=vercel&logoColor=white)](https://repositorycite.vercel.app)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Node 24](https://img.shields.io/badge/Node-24-339933?logo=nodedotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas%20Vector%20Search-47A248?logo=mongodb&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Live site: [repositorycite.vercel.app](https://repositorycite.vercel.app)**. It runs on free hosting, so the first visit after a quiet spell shows a starting-up message for about 13 seconds.
 
@@ -121,7 +128,7 @@ The model sees the five chunks as numbered sources, each line with its real line
 
 ## Results
 
-Every number here comes from a real run, saved in [`eval/results/`](eval/results) with the commit it ran at. The test set is 50 questions about Flask 3.1.3. Twelve were written from the code, and 38 are real Stack Overflow questions rewritten to fit this version. Three have no answer in the code, to test that the system says so. The questions were drafted by Claude and checked by me against the Flask source, and they have been frozen since 2026-10-05: no default, prompt, or threshold has been tuned on them since.
+Every number here comes from a real run, saved in [`eval/results/`](eval/results) with the commit it ran at. The test set is 50 questions about Flask 3.1.3. Twelve were written from the code, and 38 are real Stack Overflow questions rewritten to fit this version. Three have no answer in the code, to test that the system says so. The questions were drafted with an AI assistant and checked by me against the Flask source, and they have been frozen since 2026-10-05: no default, prompt, or threshold has been tuned on them since.
 
 | What | Measure | Result | Source |
 | --- | --- | --- | --- |
@@ -130,7 +137,7 @@ Every number here comes from a real run, saved in [`eval/results/`](eval/results
 | | Questions with no answer in the code, answered "not found" | **3/3** | |
 | | Replies rejected by the citation check | **0/100** (7 of 200 vector and vector + expand replies in the two runs before the per-sentence format) | [answers](eval/results/2026-10-06-1054-answers.md), before: [1](eval/results/2026-10-03-0934-answers.md), [2](eval/results/2026-10-05-0832-answers.md) |
 | **Faithfulness** | Sentences whose cited lines support them, judged by Gemini | **113/114 (99%)** | [faithfulness](eval/results/2026-10-06-1101-faithfulness.md) |
-| | The judge checked blind by a second model (Claude) on 38 random sentences | agreed on 36/38 (95%); no person has checked it yet | [check](eval/results/2026-10-06-1107-claude-handcheck.md) |
+| | The judge checked blind by a second AI model on 38 random sentences | agreed on 36/38 (95%); no person has checked it yet | [check](eval/results/2026-10-06-1107-claude-handcheck.md) |
 | **Speed, live** | Pressing Ask until the answer is on screen | **2.5 s** median of 5 (Gemini 1.4 s of it) | [deployment](eval/results/2026-10-12-deployment.md) |
 | | Home page, empty cache / repeat visit | 190 ms / 57 ms ready | [deployment](eval/results/2026-10-12-deployment.md) |
 | | Waking from sleep (free hosting) | page usable after 13 s | [deployment](eval/results/2026-10-12-deployment.md) |
@@ -245,12 +252,37 @@ PYTHONPATH=retrieval/src:eval/src python eval/scripts/run_faithfulness_evaluatio
 ## Repository layout
 
 ```
-retrieval/   Python retrieval service: chunker, embeddings, search, answers, indexing jobs, Flask app
-api/         Node API: GitHub sign-in, sessions, limits, repositories, conversations
-web/         React site
-eval/        Questions, evaluation runners, saved results
-render.yaml  Render Blueprint for both services
-compose.yaml Both services in containers, for local runs
+RAG/
+├── retrieval/                    # Python 3.12 retrieval service
+│   ├── src/retrieval/            #   Library: chunker, call graph, embeddings, search, answers, indexing
+│   │   └── service/              #   Flask app: ask, search, index and overview routes
+│   ├── scripts/                  #   CLI tools: index, ask, search, chunk, graph, comparisons
+│   ├── tests/                    #   Offline unit tests (pytest)
+│   ├── Dockerfile                #   Container image for Render
+│   ├── gunicorn.conf.py
+│   └── requirements*.lock        #   Hash-pinned dependencies
+│
+├── api/                          # Node 24 + Express API
+│   ├── src/                      #   GitHub sign-in, sessions, limits, repositories, conversations
+│   ├── tests/                    #   Unit and integration tests
+│   └── Dockerfile
+│
+├── web/                          # React 19 + Vite site
+│   ├── src/                      #   Pages: repositories, answers, search, overview, account, privacy
+│   ├── tests/
+│   └── vercel.json               #   Vercel config: API routing and security headers
+│
+├── eval/                         # Evaluation harness
+│   ├── questions/                #   50 Flask questions + SWE-bench Lite subset
+│   ├── src/evaluation/           #   Retrieval, answer and faithfulness metrics
+│   ├── scripts/                  #   Runners for each evaluation
+│   └── results/                  #   Every saved run quoted in this README
+│
+├── docs/images/                  # Screenshots used in this README
+├── .github/workflows/ci.yml      # CI: lint + tests for every part, site build, container builds
+├── render.yaml                   # Render Blueprint for both services
+├── compose.yaml                  # Both services in containers, for local runs
+└── LICENSE
 ```
 
 ## License
