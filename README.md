@@ -128,11 +128,12 @@ The model sees the five chunks as numbered sources, each line with its real line
 
 ## Results
 
-Every number here comes from a real run, saved in [`eval/results/`](eval/results) with the commit it ran at. The test set is 50 questions about Flask 3.1.3. Twelve were written from the code, and 38 are real Stack Overflow questions rewritten to fit this version. Three have no answer in the code, to test that the system says so. The questions were drafted with an AI assistant and checked by me against the Flask source, and they have been frozen since 2026-10-05: no default, prompt, or threshold has been tuned on them since.
+Every number here comes from a real run, saved in [`eval/results/`](eval/results) with the commit it ran at. The test set is 50 questions about Flask 3.1.3. Twelve were written from the code, and 38 are real Stack Overflow questions rewritten to fit this version. Three have no answer in the code, to test that the system says so. The questions were drafted with an AI assistant and checked by me against the Flask source, and they have been frozen since 2026-10-05: no default, prompt, or threshold has been tuned on them since. A second, independent test set, 9 tasks from SWE-bench Lite, checks search against real GitHub issues ([below](#swe-bench-lite-subset)).
 
 | What | Measure | Result | Source |
 | --- | --- | --- | --- |
 | **Retrieval** (vector search, the shipped default) | Expected definitions among the 5 sources | **73.2%** (52/71); every one found for 32 of 47 questions; MRR 0.73; 67 ms median | [retrieval](eval/results/2026-10-03-0914-retrieval.md) |
+| **Retrieval on real issues** (SWE-bench Lite, 9 tasks) | Functions the fix changed, found in the top 10 | **6/10** (vector, the default); **8/10** with test files left out; the changed file for 7/9 and 8/9 | [SWE-bench](eval/results/2026-12-19-1719-swe-bench-retrieval.md) |
 | **Answers** | Answers citing every expected definition | **28/47 (60%)**; at least one for 41/47 (87%) | [answers](eval/results/2026-10-06-1054-answers.md) |
 | | Questions with no answer in the code, answered "not found" | **3/3** | |
 | | Replies rejected by the citation check | **0/100** (7 of 200 vector and vector + expand replies in the two runs before the per-sentence format) | [answers](eval/results/2026-10-06-1054-answers.md), before: [1](eval/results/2026-10-03-0934-answers.md), [2](eval/results/2026-10-05-0832-answers.md) |
@@ -152,7 +153,20 @@ Every number here comes from a real run, saved in [`eval/results/`](eval/results
 - **"Cites every expected definition"** is strict: an answer that is right but cites only one of two expected functions counts as a miss. Most misses are retrieval misses, where users describe a symptom in words the code never uses ("Method Not Allowed", "template reload").
 - Results vary between runs because the answer model does. Across five runs with the same sources, vector search's answers citing every expected definition ranged from 27/47 (57%) to 29/47 (62%).
 - The faithfulness judge is the same model that wrote the answers, so it may go easy on its own mistakes. A planted-error test found one blind spot: it accepts claims about what a called function does when that function's code is not shown. That is why the second check matters, and why a person's check is still owed.
-- One repository, one language, and questions drafted with an AI assistant: this is a careful sanity-level evaluation, not a benchmark. A subset of SWE-bench Lite (real GitHub issues and their fixes) is planned as an independent test.
+- One repository, one language, and questions drafted with an AI assistant: this is a careful sanity-level evaluation, not a benchmark. The SWE-bench subset below adds an independent check, but it is small too.
+
+### SWE-bench Lite subset
+
+[SWE-bench Lite](https://www.swebench.com/) pairs real GitHub issues with the commits that fixed them. Its 3 Flask and 6 requests tasks fit within Gemini's free embedding quota (Django and SymPy would not). Each task's repository was indexed at the issue's base commit, the issue text was used as the search query, and a result counts as found if it covers a function or class that the real fix changed. Only search is measured: no answers are generated, and the reranker is left out because it refuses queries over 256 tokens, which longer issues exceed.
+
+| Setup | Changed file in top 10 | Changed definitions in top 10 | MRR |
+| --- | --- | --- | --- |
+| vector (the default) | 7/9 | 6/10 | 0.49 |
+| vector, test files left out | 8/9 | **8/10** | 0.54 |
+| keyword (BM25) | 7/9 | 6/10 | 0.41 |
+| hybrid (vector + BM25, RRF) | 8/9 | 6/10 | 0.50 |
+
+Five tasks were found at rank 1 to 3 by nearly every setup. Leaving test files out helped most, likely because issues describe behaviour in the same words the tests use. Keyword search was the only way to find one fix (`Response.iter_content`), and one (`HTTPAdapter.send`) was found by no setup, although its file was. With 10 definitions, each one is 10 points, so only the large differences mean anything. The default has not been changed on this result alone. Source: [`2026-12-19-1719-swe-bench-retrieval.md`](eval/results/2026-12-19-1719-swe-bench-retrieval.md); the task file holds IDs, commits, and expected definitions only, never issue text, which comes from the dataset.
 
 </details>
 
@@ -200,7 +214,7 @@ Each of these was a choice between options, measured where it could be.
 ## Limitations
 
 - **Python only.** Repositories with no Python are refused, and files in other languages are counted and named, not searched.
-- **Evaluated on one repository** with 50 questions drafted with an AI assistant; an independent test set (SWE-bench Lite) is still to come.
+- **Small test sets:** 50 questions on one repository, drafted with an AI assistant, plus 9 SWE-bench Lite tasks on two repositories, search only.
 - **Faithfulness has not been checked by a person**, only by Gemini and by a second model.
 - **Free hosting:** the servers sleep after 15 idle minutes and wake in 13 to 24 s. Indexing on the 0.1 CPU free plan chunks about 19 times slower than a laptop. The database is in Mumbai and the servers in Singapore: the hosting path (Node, the network, and the database) takes about 0.9 s of each question, against 0.4 s on a laptop.
 - **Questions are independent:** conversations keep history, but each question is answered on its own.
@@ -247,6 +261,7 @@ Evaluation:
 PYTHONPATH=retrieval/src:eval/src python eval/scripts/run_retrieval_evaluation.py eval/questions/pallets-flask-3.1.3.json
 PYTHONPATH=retrieval/src:eval/src python eval/scripts/run_answer_evaluation.py eval/questions/pallets-flask-3.1.3.json
 PYTHONPATH=retrieval/src:eval/src python eval/scripts/run_faithfulness_evaluation.py eval/results/<time>-answers.json
+PYTHONPATH=retrieval/src:eval/src python eval/scripts/run_swe_bench_retrieval.py   # needs each task's base commit indexed
 ```
 
 ## Repository layout
